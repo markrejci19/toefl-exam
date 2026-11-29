@@ -1576,6 +1576,57 @@
       return Math.round((exam - today) / 86400000);
     }
 
+    function offsetISODate(value, days) {
+      if (!isValidISODate(value)) return '';
+      const date = new Date(`${value}T00:00:00Z`);
+      date.setUTCDate(date.getUTCDate() + days);
+      return date.toISOString().slice(0, 10);
+    }
+
+    function formatISODate(value) {
+      if (!isValidISODate(value)) return '';
+      const [year, month, day] = value.split('-').map(Number);
+      return `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`;
+    }
+
+    function getPersonalStudySchedule(daysUntil, startDate) {
+      if (!Number.isInteger(daysUntil) || daysUntil < 1 || daysUntil > 9) return [];
+      const focusAreas = [
+        { title: 'Structure & Written Expression', detail: 'Ôn câu hoàn chỉnh, hòa hợp, dạng từ và lỗi thường gặp; làm bài có giờ rồi ghi lại quy tắc sai.' },
+        { title: 'Listening', detail: 'Nghe audio thật, tập ý định, hàm ý và ý chính; nghe lại câu sai sau khi đã làm như điều kiện thi.' },
+        { title: 'Reading', detail: 'Luyện ý chính, chi tiết, suy luận và từ trong ngữ cảnh; gạch bằng chứng trong bài đọc.' },
+        { title: 'Ưu tiên kỹ năng yếu nhất', detail: 'Dựa vào chẩn đoán và sổ lỗi để tập trung phần còn sai nhiều nhất; không chia đều thời gian nếu một phần đang yếu rõ rệt.' },
+        { title: 'Luyện tổng hợp có giờ', detail: 'Làm một nhóm câu ngắn có bấm giờ, sau đó giải thích vì sao từng lựa chọn sai; điểm bài web không dự đoán scaled score.' }
+      ];
+      return Array.from({ length: daysUntil }, (_, index) => {
+        const remaining = daysUntil - index;
+        let title;
+        let detail;
+        if (remaining === 1) {
+          title = 'Ôn nhẹ và nghỉ ngơi';
+          detail = 'Ôn sổ lỗi 30–45 phút, chuẩn bị giấy tờ/đường đi và ngủ đủ; không làm đề dài hay học chủ đề mới.';
+        } else if (remaining === 2) {
+          title = 'Chữa lỗi lặp lại';
+          detail = 'Xem lại câu sai từ bài luyện, ôn vài quy tắc trọng tâm và làm một lượt ngắn; dừng đúng giờ.';
+        } else if (remaining === 3) {
+          title = 'Thi thử có bấm giờ';
+          detail = 'Nếu có đề ETS Level 1 đầy đủ, làm 140 câu trong 115 phút theo đúng thời gian từng phần; không suy ra scaled score từ phần trăm.';
+        } else if (index === 0) {
+          title = 'Chẩn đoán và chọn trọng tâm';
+          detail = 'Làm chẩn đoán nhanh 20 câu, ghi riêng lỗi ở bốn kỹ năng và ưu tiên phần yếu nhất; đây không phải bài quy đổi điểm.';
+        } else {
+          const focus = focusAreas[(index - 1) % focusAreas.length];
+          title = focus.title;
+          detail = focus.detail;
+        }
+        return {
+          date: offsetISODate(startDate, index),
+          title,
+          detail
+        };
+      });
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -2253,7 +2304,9 @@
       const { baselineScore, examDate } = state.personalExamPlan;
       const hasPlan = baselineScore !== null && isValidISODate(examDate);
       const daysUntil = hasPlan ? getDaysUntilExam(examDate) : null;
-      const examDateLabel = hasPlan ? new Date(`${examDate}T00:00:00`).toLocaleDateString('vi-VN') : '';
+      const examDateLabel = hasPlan ? formatISODate(examDate) : '';
+      const studyEndDate = hasPlan ? offsetISODate(examDate, -1) : '';
+      const studySchedule = hasPlan ? getPersonalStudySchedule(daysUntil, getLocalISODate()) : [];
       const scoreGap = hasPlan ? TOEFL_ITP_GOAL_SCORE - baselineScore : null;
       return `
         <section class="rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:p-5 space-y-3" aria-labelledby="personal-exam-plan-title">
@@ -2276,19 +2329,28 @@
           ${hasPlan ? `
             <div class="rounded-xl border border-amber-200 bg-white p-3 space-y-2">
               <p class="text-sm font-bold text-slate-900">Mốc đầu vào: ${baselineScore}/677 · Ngày thi: ${examDateLabel} · ${daysUntil === 0 ? 'Thi hôm nay' : daysUntil === 1 ? 'Còn 1 ngày' : daysUntil > 1 ? `Còn ${daysUntil} ngày` : `Ngày thi đã qua ${Math.abs(daysUntil)} ngày`}</p>
+              <p class="text-sm text-slate-700">${daysUntil > 0 ? `Khoảng ôn tập: ${formatISODate(getLocalISODate())} – ${formatISODate(studyEndDate)} (${daysUntil} ngày, tính cả hôm nay).` : daysUntil === 0 ? `Ngày ôn cuối: ${formatISODate(studyEndDate)}.` : 'Hãy cập nhật ngày thi mới để tạo lịch ôn tập.'}</p>
               <p class="text-sm text-slate-700">${scoreGap > 0 ? `Còn ${scoreGap} điểm tới mục tiêu 670.` : 'Mốc đầu vào đã đạt mục tiêu 670.'} ${scoreGap > 0 && daysUntil > 0 && daysUntil <= 9 ? `Tăng ${scoreGap} điểm trong ${daysUntil} ngày là bước nhảy rất lớn, không thể bảo đảm; hãy tập trung tối đa hóa kết quả thực tế.` : ''}</p>
               <p class="text-xs text-slate-600">Chỉ có tổng điểm nên chưa xác định được phần yếu nhất. Chẩn đoán 20 câu giúp ưu tiên kỹ năng, nhưng không quy đổi thành điểm thi chính thức.</p>
             </div>
-            <div class="rounded-xl bg-white p-3">
-              <h4 class="text-sm font-bold text-slate-800">Ưu tiên từ nay đến ngày thi</h4>
-              <ol class="mt-2 list-decimal pl-5 space-y-1 text-sm text-slate-700">
-                <li>Làm chẩn đoán nhanh 20 câu hôm nay; ghi riêng lỗi ở Listening, Structure/Written Expression và Reading.</li>
-                <li>Mỗi ngày tập trung phần yếu nhất qua bài có giờ và sổ lỗi; dùng audio thật cho Listening, không chỉ dựa vào TTS.</li>
-                <li>Nếu có đề ETS đầy đủ, làm một bài thử Level 1 đúng thời lượng (140 câu, 115 phút) khoảng 3 ngày trước kỳ thi; dành thời gian chữa lỗi.</li>
-                <li>Hai ngày cuối chỉ ôn lỗi lặp lại và chiến thuật; ngày trước thi giảm cường độ, chuẩn bị giấy tờ và nghỉ ngơi.</li>
-              </ol>
-              <p class="text-xs text-slate-600 mt-2">Nếu không đủ thời gian cho mọi bước, ưu tiên chẩn đoán phần yếu, chữa lỗi và ngủ đủ; không có lộ trình cấp tốc nào bảo đảm đạt 670.</p>
-            </div>
+            ${studySchedule.length ? `
+              <div class="rounded-xl bg-white p-3">
+                <h4 class="text-sm font-bold text-slate-800">Lịch ôn từng ngày đến ${formatISODate(studyEndDate)}</h4>
+                <ol class="mt-2 space-y-2">
+                  ${studySchedule.map((day, index) => `
+                    <li class="rounded-lg border border-slate-100 p-2">
+                      <p class="text-sm font-semibold text-slate-800">${index + 1}. ${formatISODate(day.date)} · ${escapeHtml(day.title)}</p>
+                      <p class="text-sm text-slate-600 mt-1">${escapeHtml(day.detail)}</p>
+                    </li>
+                  `).join('')}
+                </ol>
+                <p class="text-xs text-slate-600 mt-2">Nếu không đủ thời gian cho mọi bước, ưu tiên chẩn đoán phần yếu, chữa lỗi và nghỉ đủ; kế hoạch này không bảo đảm đạt 670.</p>
+              </div>
+            ` : daysUntil > 9 ? `
+              <div class="rounded-xl bg-white p-3 text-sm text-slate-700">
+                Lịch từng ngày cho 9 ngày cuối sẽ xuất hiện khi còn 9 ngày trước kỳ thi. Tạm thời hãy củng cố phần yếu nhất và ghi sổ lỗi.
+              </div>
+            ` : ''}
           ` : '<p class="text-xs text-slate-600">Nhập điểm tổng lần đầu và ngày thi để xem số ngày còn lại cùng kế hoạch ôn tập phù hợp.</p>'}
         </section>
       `;
@@ -3112,6 +3174,9 @@
       const lsCount = QUESTIONS.filter(q => q.section === 'listening').length;
       const rcCount = QUESTIONS.filter(q => q.section === 'reading').length;
       const challengeCount = QUESTIONS.filter(q => q.difficulty === 'advanced').length;
+      const daysUntilExam = getDaysUntilExam(state.personalExamPlan.examDate);
+      const inFinalStudyWindow = state.personalExamPlan.baselineScore !== null &&
+        daysUntilExam > 0 && daysUntilExam <= 9;
 
       return `
         <div class="space-y-4">
@@ -3121,7 +3186,7 @@
           </div>
           ${renderPersonalExamPlan()}
           ${renderOfficialScoreTracker()}
-          ${renderTarget670Plan()}
+          ${inFinalStudyWindow ? '' : renderTarget670Plan()}
           <div class="rounded-xl border ${contentIssues.length ? 'border-amber-300 bg-amber-50' : 'border-emerald-200 bg-emerald-50'} p-3 text-xs ${contentIssues.length ? 'text-amber-900' : 'text-emerald-900'}">
             <strong>Kiểm tra cấu trúc học liệu:</strong> ${contentIssues.length ? `${contentIssues.length} mục cần rà soát metadata.` : 'ID, lựa chọn, đáp án và giải thích đều có cấu trúc hợp lệ.'}
             <span class="block mt-1">Kiểm tra này không thay thế việc xác minh độ chính xác của đáp án hoặc quyền sử dụng nguồn.</span>
