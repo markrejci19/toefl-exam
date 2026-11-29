@@ -1447,6 +1447,7 @@
       voiceURI: '',
       lastDiagnostic: null,
       officialScoreLog: [],
+      personalExamPlan: { baselineScore: null, examDate: '' },
       gameMuted: false,
       dailyDate: '',
       dailyVocab: 0,
@@ -1557,6 +1558,24 @@
       }).slice(0, 20);
     }
 
+    function sanitizePersonalExamPlan(value) {
+      if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        return { baselineScore: null, examDate: '' };
+      }
+      const score = value.baselineScore;
+      return {
+        baselineScore: Number.isInteger(score) && score >= 310 && score <= 677 ? score : null,
+        examDate: isValidISODate(value.examDate) ? value.examDate : ''
+      };
+    }
+
+    function getDaysUntilExam(examDate) {
+      if (!isValidISODate(examDate)) return null;
+      const exam = Date.parse(`${examDate}T00:00:00Z`);
+      const today = Date.parse(`${getLocalISODate()}T00:00:00Z`);
+      return Math.round((exam - today) / 86400000);
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1575,6 +1594,7 @@
           if (typeof p.voiceURI === 'string') state.voiceURI = p.voiceURI;
           state.lastDiagnostic = sanitizeLastDiagnostic(p.lastDiagnostic);
           state.officialScoreLog = sanitizeOfficialScoreLog(p.officialScoreLog);
+          state.personalExamPlan = sanitizePersonalExamPlan(p.personalExamPlan);
           if (typeof p.gameMuted === 'boolean') state.gameMuted = p.gameMuted;
           if (p.dailyDate) state.dailyDate = p.dailyDate;
           if (typeof p.dailyVocab === 'number') state.dailyVocab = p.dailyVocab;
@@ -1618,6 +1638,7 @@
           voiceURI: state.voiceURI,
           lastDiagnostic: state.lastDiagnostic,
           officialScoreLog: state.officialScoreLog,
+          personalExamPlan: state.personalExamPlan,
           gameMuted: state.gameMuted,
           dailyDate: state.dailyDate,
           dailyVocab: state.dailyVocab,
@@ -1738,6 +1759,42 @@
         return;
       }
       render();
+    }
+
+    function savePersonalExamPlan() {
+      const scoreValue = document.getElementById('personal-baseline-score')?.value || '';
+      const examDate = document.getElementById('personal-exam-date')?.value || '';
+      const baselineScore = Number(scoreValue);
+      if (!Number.isInteger(baselineScore) || baselineScore < 310 || baselineScore > 677) {
+        showToast('Nhập điểm tổng hợp hợp lệ trong khoảng 310–677.');
+        return;
+      }
+      const daysUntil = getDaysUntilExam(examDate);
+      if (daysUntil === null || daysUntil < 0) {
+        showToast('Chọn ngày thi hợp lệ, không ở quá khứ.');
+        return;
+      }
+      const previous = state.personalExamPlan;
+      state.personalExamPlan = { baselineScore, examDate };
+      if (!saveState()) {
+        state.personalExamPlan = previous;
+        return;
+      }
+      render();
+      showToast('Đã lưu kế hoạch riêng trên thiết bị này.');
+    }
+
+    function clearPersonalExamPlan() {
+      if (!state.personalExamPlan.baselineScore && !state.personalExamPlan.examDate) return;
+      if (!confirm('Xóa điểm mốc và ngày thi đã lưu trên thiết bị này?')) return;
+      const previous = state.personalExamPlan;
+      state.personalExamPlan = { baselineScore: null, examDate: '' };
+      if (!saveState()) {
+        state.personalExamPlan = previous;
+        return;
+      }
+      render();
+      showToast('Đã xóa kế hoạch cá nhân khỏi thiết bị này.');
     }
 
     function applyTheme() {
@@ -2188,6 +2245,51 @@
               : `<p class="text-sm text-indigo-800 mt-1">Chưa ghi điểm thử ETS. Bắt đầu bằng một bài Level 1 đầy đủ để lấy mốc.</p>`}
           </div>
           <button data-action="goto-tab" data-tab="practice" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Lộ trình &amp; ghi điểm →</button>
+        </section>
+      `;
+    }
+
+    function renderPersonalExamPlan() {
+      const { baselineScore, examDate } = state.personalExamPlan;
+      const hasPlan = baselineScore !== null && isValidISODate(examDate);
+      const daysUntil = hasPlan ? getDaysUntilExam(examDate) : null;
+      const examDateLabel = hasPlan ? new Date(`${examDate}T00:00:00`).toLocaleDateString('vi-VN') : '';
+      const scoreGap = hasPlan ? TOEFL_ITP_GOAL_SCORE - baselineScore : null;
+      return `
+        <section class="rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:p-5 space-y-3" aria-labelledby="personal-exam-plan-title">
+          <div>
+            <h3 id="personal-exam-plan-title" class="text-lg font-bold text-amber-950">📅 Kế hoạch cá nhân cho kỳ thi sắp tới</h3>
+            <p class="text-sm text-amber-900 mt-1">Thông tin được lưu trong trình duyệt trên thiết bị này, không gửi lên máy chủ và không tự đồng bộ. Bản sao tiến độ tải xuống có thể chứa thông tin này.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="text-xs font-semibold text-slate-700">Điểm tổng lần đầu (310–677)
+              <input id="personal-baseline-score" type="number" min="310" max="677" step="1" inputmode="numeric" value="${baselineScore ?? ''}" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" aria-label="Điểm tổng lần đầu">
+            </label>
+            <label class="text-xs font-semibold text-slate-700">Ngày thi sắp tới
+              <input id="personal-exam-date" type="date" min="${getLocalISODate()}" value="${hasPlan ? examDate : ''}" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" aria-label="Ngày thi sắp tới">
+            </label>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button data-action="save-personal-exam-plan" class="px-4 py-2.5 rounded-xl bg-amber-700 text-white text-sm font-semibold hover:bg-amber-800">Lưu kế hoạch riêng</button>
+            ${hasPlan ? '<button data-action="clear-personal-exam-plan" class="px-4 py-2.5 rounded-xl border border-amber-300 bg-white text-amber-900 text-sm font-semibold hover:bg-amber-100">Xóa dữ liệu riêng</button>' : ''}
+          </div>
+          ${hasPlan ? `
+            <div class="rounded-xl border border-amber-200 bg-white p-3 space-y-2">
+              <p class="text-sm font-bold text-slate-900">Mốc đầu vào: ${baselineScore}/677 · Ngày thi: ${examDateLabel} · ${daysUntil === 0 ? 'Thi hôm nay' : daysUntil === 1 ? 'Còn 1 ngày' : daysUntil > 1 ? `Còn ${daysUntil} ngày` : `Ngày thi đã qua ${Math.abs(daysUntil)} ngày`}</p>
+              <p class="text-sm text-slate-700">${scoreGap > 0 ? `Còn ${scoreGap} điểm tới mục tiêu 670.` : 'Mốc đầu vào đã đạt mục tiêu 670.'} ${scoreGap > 0 && daysUntil > 0 && daysUntil <= 9 ? `Tăng ${scoreGap} điểm trong ${daysUntil} ngày là bước nhảy rất lớn, không thể bảo đảm; hãy tập trung tối đa hóa kết quả thực tế.` : ''}</p>
+              <p class="text-xs text-slate-600">Chỉ có tổng điểm nên chưa xác định được phần yếu nhất. Chẩn đoán 20 câu giúp ưu tiên kỹ năng, nhưng không quy đổi thành điểm thi chính thức.</p>
+            </div>
+            <div class="rounded-xl bg-white p-3">
+              <h4 class="text-sm font-bold text-slate-800">Ưu tiên từ nay đến ngày thi</h4>
+              <ol class="mt-2 list-decimal pl-5 space-y-1 text-sm text-slate-700">
+                <li>Làm chẩn đoán nhanh 20 câu hôm nay; ghi riêng lỗi ở Listening, Structure/Written Expression và Reading.</li>
+                <li>Mỗi ngày tập trung phần yếu nhất qua bài có giờ và sổ lỗi; dùng audio thật cho Listening, không chỉ dựa vào TTS.</li>
+                <li>Nếu có đề ETS đầy đủ, làm một bài thử Level 1 đúng thời lượng (140 câu, 115 phút) khoảng 3 ngày trước kỳ thi; dành thời gian chữa lỗi.</li>
+                <li>Hai ngày cuối chỉ ôn lỗi lặp lại và chiến thuật; ngày trước thi giảm cường độ, chuẩn bị giấy tờ và nghỉ ngơi.</li>
+              </ol>
+              <p class="text-xs text-slate-600 mt-2">Nếu không đủ thời gian cho mọi bước, ưu tiên chẩn đoán phần yếu, chữa lỗi và ngủ đủ; không có lộ trình cấp tốc nào bảo đảm đạt 670.</p>
+            </div>
+          ` : '<p class="text-xs text-slate-600">Nhập điểm tổng lần đầu và ngày thi để xem số ngày còn lại cùng kế hoạch ôn tập phù hợp.</p>'}
         </section>
       `;
     }
@@ -3017,6 +3119,7 @@
             <h2 class="text-2xl font-bold text-slate-900">Luyện tập TOEFL ITP (${QUESTIONS.length} câu)</h2>
             <p class="text-sm text-slate-500">Câu tự biên soạn được đánh dấu riêng; các nhãn 2002–2003 trong kho chưa được đối chiếu độc lập với đề gốc. Có giải thích, script nghe và bài đọc. Điểm luyện tập không dự đoán điểm thi chính thức.</p>
           </div>
+          ${renderPersonalExamPlan()}
           ${renderOfficialScoreTracker()}
           ${renderTarget670Plan()}
           <div class="rounded-xl border ${contentIssues.length ? 'border-amber-300 bg-amber-50' : 'border-emerald-200 bg-emerald-50'} p-3 text-xs ${contentIssues.length ? 'text-amber-900' : 'text-emerald-900'}">
@@ -3617,6 +3720,10 @@
         recordOfficialScore();
       } else if (act === 'remove-official-score') {
         removeOfficialScore(Number(el.dataset.index));
+      } else if (act === 'save-personal-exam-plan') {
+        savePersonalExamPlan();
+      } else if (act === 'clear-personal-exam-plan') {
+        clearPersonalExamPlan();
       } else if (act === 'prev-card') {
         if (state.flashcardIndex > 0) { state.flashcardIndex--; state.flashcardFlipped = false; render(); }
       } else if (act === 'next-card') {
