@@ -55,7 +55,7 @@
         <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">L</div>
         <div>
           <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">LinguaSpark TOEFL</h1>
-          <p class="text-xs text-slate-500 hidden sm:block">4.660+ Từ vựng (5 đề 2002 + 2 đề 2003) · 8 Chuyên đề Văn phạm · Đề thi thật</p>
+          <p class="text-xs text-slate-500 hidden sm:block">4.660+ từ vựng · 8 chuyên đề văn phạm · Ngân hàng câu hỏi tham khảo</p>
         </div>
       </div>
 
@@ -486,6 +486,84 @@
       return EXAM_SENTENCES[item.id]?.[1] || state.exampleTranslations[item.id] || '';
     }
 
+    const VOCAB_ENRICHMENTS = {
+      unprecedented: {
+        family: ['precede (v)', 'precedent (n)', 'unprecedented (adj)'],
+        collocations: ['an unprecedented rate', 'unprecedented growth']
+      },
+      obscure: {
+        family: ['obscure (adj/v)', 'obscurity (n)', 'obscurely (adv)'],
+        collocations: ['an obscure origin', 'remain obscure']
+      },
+      precise: {
+        family: ['precision (n)', 'precise (adj)', 'precisely (adv)', 'imprecise (adj)'],
+        collocations: ['a precise measurement', 'precise information']
+      },
+      elicit: {
+        family: ['elicit (v)', 'elicitation (n)'],
+        collocations: ['elicit a response', 'elicit information']
+      },
+      accumulated: {
+        family: ['accumulate (v)', 'accumulation (n)', 'cumulative (adj)'],
+        collocations: ['accumulate evidence', 'a cumulative effect']
+      },
+      standard: {
+        family: ['standard (n/adj)', 'standardize (v)', 'standardization (n)'],
+        collocations: ['a standard practice', 'meet a standard']
+      },
+      biased: {
+        family: ['bias (n/v)', 'biased (adj)', 'unbiased (adj)'],
+        collocations: ['a biased sample', 'bias in favor of']
+      },
+      deceptive: {
+        family: ['deceive (v)', 'deception (n)', 'deceptive (adj)', 'deceptively (adv)'],
+        collocations: ['a deceptive appearance', 'a deceptive impression']
+      },
+      accessible: {
+        family: ['access (n/v)', 'accessible (adj)', 'accessibility (n)', 'inaccessible (adj)'],
+        collocations: ['accessible to the public', 'provide access to']
+      },
+      diverse: {
+        family: ['diverse (adj)', 'diversity (n)', 'diversify (v)'],
+        collocations: ['a diverse range', 'cultural diversity']
+      },
+      emphasize: {
+        family: ['emphasize (v)', 'emphasis (n)', 'emphatic (adj)'],
+        collocations: ['emphasize a point', 'place emphasis on']
+      },
+      sustain: {
+        family: ['sustain (v)', 'sustainable (adj)', 'sustainability (n)'],
+        collocations: ['sustain growth', 'sustainable development']
+      },
+      insignificant: {
+        family: ['significance (n)', 'significant (adj)', 'significantly (adv)', 'insignificant (adj)'],
+        collocations: ['an insignificant difference', 'statistically significant']
+      },
+      withstand: {
+        family: ['withstand (v)', 'withstood (past / past participle)'],
+        collocations: ['withstand pressure', 'withstand heat']
+      },
+      regardless: {
+        family: ['regardless (adv)'],
+        collocations: ['regardless of age', 'regardless of whether']
+      }
+    };
+
+    function renderVocabEnrichment(item) {
+      const key = String(item.word || '').toLowerCase().trim();
+      const enrichment = VOCAB_ENRICHMENTS[key] || VOCAB_ENRICHMENTS[key.replace(/\s+of$/, '')];
+      if (!enrichment) return '';
+      return `
+        <details class="text-xs text-slate-600">
+          <summary class="cursor-pointer font-semibold text-indigo-700">Họ từ &amp; kết hợp từ</summary>
+          <div class="mt-2 space-y-1">
+            <p><strong>Họ từ:</strong> ${enrichment.family.map(escapeHtml).join(' · ')}</p>
+            <p><strong>Kết hợp từ:</strong> ${enrichment.collocations.map(escapeHtml).join(' · ')}</p>
+          </div>
+        </details>
+      `;
+    }
+
     (function buildExamBank() {
       const tiers = [
         { raw: RAW_2002_F10, freq: 10 },
@@ -880,10 +958,18 @@
         id: 'r_pleistocene',
         title: 'Passage 2: Pleistocene Extinctions (Tuyệt chủng kỷ Pleistocene · 2002-01)',
         text: `Many prehistoric people subsisted as hunters and gatherers. Undoubtedly, game animals, including some very large species, provided major components of human diets. An important controversy centering on human effects on prehistoric wildlife concerns the sudden disappearance of so many species of large animals near the end of the Pleistocene epoch. Most paleontologists suspect that abrupt changes in climate led to the mass extinctions. Others, however, have concluded that prehistoric people drove many species to extinction through overhunting—the "Pleistocene overkill hypothesis," citing a coincidence between the arrival of prehistoric peoples in the Americas and the extinction of mammoths, giant ground sloths, and giant bison.\n\nHunter-gatherers may have contributed to Pleistocene extinctions in indirect ways: direct competition, imbalances between competing species of game animals, and early agricultural practices. Direct competition may have brought about the demise of large carnivores such as the saber-toothed cats, which may have been unable to compete with the increasingly sophisticated hunting skills of Pleistocene people.\n\nWhen other predators such as the gray wolf prey upon large mammals, they generally take high proportions of each year's crop of young. Some human hunters, in contrast, tend to take various age-groups in proportion to their actual occurrence. If such hunters replaced larger predators, they may have allowed more young to survive each year, increasing populations of favored species, which in turn forced less hunted species into extinction.`
+      },
+      {
+        id: 'r_urban_trees',
+        title: 'Passage 3: Urban Trees and Heat (Bài đọc tự biên soạn)',
+        sourceType: 'original',
+        sourceLabel: 'LinguaSpark tự biên soạn; thông tin nền tham khảo US EPA',
+        sourceUrl: 'https://www.epa.gov/heatislands/benefits-trees-and-vegetation',
+        text: `Urban trees can lower temperatures in two related ways. Their crowns cast shade, reducing the sunlight that reaches pavement and buildings. Trees also release water vapor through their leaves. This process, called evapotranspiration, uses heat from the surroundings and can cool the air.\n\nThese effects do not occur equally everywhere. A row of trees can shade a street and nearby buildings, while a tree standing alone covers a smaller area. The cooling benefit for a particular building depends partly on where its shade falls. Planting decisions therefore matter: planners need to consider local climate, available water, and the space a tree will occupy as it grows.\n\nTrees are one useful strategy for reducing urban heat, but they are not a complete solution by themselves. Cities may combine planting with other measures, such as using reflective surfaces. A careful plan considers both the cooling a tree can provide and the conditions needed for it to thrive.`
       }
     ];
 
-    // ==================== 4. PRACTICE QUESTIONS (70+ authentic TOEFL 2002–2003 questions) ====================
+    // ==================== 4. PRACTICE QUESTIONS ====================
     const QUESTIONS = [
       // Structure (18 — 2002 & 2003)
       { id: 'st1', section: 'structure', label: 'Structure (2002-01)', lessonId: 'g_clause', prompt: 'When ______ from milk, the remainder is called skim milk.', options: ['all the butterfat is removed', 'removing all the butterfat that', 'is all the butterfat removed', 'the removal of all the butterfat'], correct: 0, exp: 'Sau liên từ When cần một mệnh đề đầy đủ S + V: "all the butterfat is removed".' },
@@ -942,7 +1028,7 @@
       { id: 'ls14', section: 'listening', label: 'Listening Part A (2002-01 #14)', prompt: 'What does the woman mean?', script: "Man: You saw Kevin's new haircut, didn't you? It's pretty weird, don't you think? Woman: I don't know. I mean, I don't think it looks good on you, but on him, well, I think it really complements his beard.", options: ["She didn't notice Kevin's new haircut.", 'Kevin often gets strange haircuts.', 'The man should get a haircut like Kevin.', "Kevin's haircut looks good on him."], correct: 3, exp: '"complements his beard" = rất hợp với bộ râu của anh ấy.' },
       { id: 'ls15', section: 'listening', label: 'Listening Part A (2002-01 #15)', prompt: 'What does the man suggest the woman do?', script: "Woman: I need you to send this package to the main office so it'll arrive before Wednesday's meeting. Man: Is there anyone else who can do it? It's going to take me all afternoon to prepare this report.", options: ['Leave the package for him to mail later.', 'Find another person to send the package.', 'Proofread the report for him.', "Finish the report before Wednesday's meeting."], correct: 1, exp: 'Anh ấy bận làm báo cáo nên hỏi xem có ai khác gửi hộ được không.' },
 
-      // Reading Comprehension (20 questions across 2 passages)
+      // Reading bank: 20 archived items; original items follow below.
       { id: 'rc1', section: 'reading', passageId: 'r_comets', label: 'Reading: Comets (#10)', prompt: 'The passage focuses on comets primarily in terms of their', options: ['orbital patterns', 'coma and tails', 'brightness', 'size'], correct: 1, exp: 'Toàn bài tập trung mô tả cấu tạo và sự hình thành của coma (quầng) và tails (đuôi sao chổi).' },
       { id: 'rc2', section: 'reading', passageId: 'r_comets', label: 'Reading: Comets (#11)', prompt: 'The word "identical" in paragraph 1 is closest in meaning to', options: ['equally fast', 'exactly alike', 'near each other', 'invisible'], correct: 1, exp: 'identical = giống hệt nhau (exactly alike).' },
       { id: 'rc3', section: 'reading', passageId: 'r_comets', label: 'Reading: Comets (#12)', prompt: 'The word "heart" in paragraph 2 is closest in meaning to', options: ['center', 'edge', 'tail', 'beginning'], correct: 0, exp: '"At the heart of" = ở trung tâm của (center).' },
@@ -962,7 +1048,150 @@
       { id: 'rc17', section: 'reading', passageId: 'r_pleistocene', label: 'Reading: Pleistocene (#26)', prompt: 'The word "they" in paragraph 3 refers to', options: ['human hunters', 'game animals', 'other predators', 'large mammals'], correct: 2, exp: '"they" thay thế cho "other predators such as the gray wolf".' },
       { id: 'rc18', section: 'reading', passageId: 'r_pleistocene', label: 'Reading: Pleistocene (#27)', prompt: 'What is one difference between hunting by some humans and by gray wolves?', options: ['Humans hunt more frequently.', 'Wolves hunt in larger groups.', 'Humans hunt larger animals.', 'Some humans prey on animals of all ages, but gray wolves concentrate on young animals.'], correct: 3, exp: 'Sói xám săn tỷ lệ cao con non, còn người săn các nhóm tuổi theo tỷ lệ thực tế.' },
       { id: 'rc19', section: 'reading', passageId: 'r_pleistocene', label: 'Reading: Pleistocene (#28)', prompt: 'The word "favored" is closest in meaning to', options: ['large', 'escaping', 'preferred', 'local'], correct: 2, exp: 'favored = được ưa thích/ưu tiên hơn (preferred).' },
-      { id: 'rc20', section: 'reading', passageId: 'r_pleistocene', label: 'Reading: Pleistocene (#29)', prompt: 'According to the passage, the imbalances in paragraph 3 may have resulted from', options: ['climate changes', 'animals moving to new areas', 'humans hunting some species more than others', 'older animals failing to compete'], correct: 2, exp: 'Câu cuối nêu thợ săn người gây mất cân bằng khi săn một loài nhiều hơn loài khác.' }
+      { id: 'rc20', section: 'reading', passageId: 'r_pleistocene', label: 'Reading: Pleistocene (#29)', prompt: 'According to the passage, the imbalances in paragraph 3 may have resulted from', options: ['climate changes', 'animals moving to new areas', 'humans hunting some species more than others', 'older animals failing to compete'], correct: 2, exp: 'Câu cuối nêu thợ săn người gây mất cân bằng khi săn một loài nhiều hơn loài khác.' },
+
+      // LinguaSpark-original practice items; rationales are written for each option.
+      {
+        id: 'orig_st1', section: 'structure', skill: 'cause-and-effect conjunctions', sourceType: 'original', difficulty: 'intermediate',
+        label: 'LinguaSpark · Structure (tự biên soạn)', prompt: 'The research team postponed the survey ______ several instruments had not been calibrated.',
+        options: ['because', 'despite', 'however', 'so'], correct: 0,
+        exp: 'Mệnh đề sau chỗ trống nêu nguyên nhân, nên cần liên từ chỉ nguyên nhân "because".',
+        optionExplanations: [
+          'Đúng: "because" nối mệnh đề nguyên nhân "several instruments had not been calibrated".',
+          '"Despite" là giới từ và cần danh từ/cụm danh từ hoặc V-ing, không đứng trước mệnh đề đầy đủ như ở đây.',
+          '"However" là trạng từ nối, không thể nối hai mệnh đề theo cấu trúc này.',
+          '"So" diễn đạt kết quả; đặt ở đây sẽ khiến nhóm nghiên cứu hoãn khảo sát vì thiết bị chưa hiệu chuẩn theo chiều nhân-quả ngược.'
+        ]
+      },
+      {
+        id: 'orig_we1', section: 'written', skill: 'subject-verb agreement', sourceType: 'original', difficulty: 'intermediate',
+        label: 'LinguaSpark · Written Expression (tự biên soạn)', prompt: 'Each of the samples [A] were stored [B] in a labeled container [C] before the analysis [D].',
+        options: ['Each of the samples', 'were stored', 'in a labeled container', 'before the analysis'], correct: 1,
+        exp: '"Each" là chủ ngữ số ít, nên động từ phải là "was stored": "Each of the samples was stored...".',
+        optionExplanations: [
+          '"Each of the samples" là cụm chủ ngữ đúng; động từ hòa hợp với "Each", không phải danh từ "samples".',
+          'Đây là lỗi: "were stored" cần sửa thành "was stored" vì "Each" là số ít.',
+          '"In a labeled container" là cụm giới từ chỉ nơi chứa mẫu, dùng đúng.',
+          '"Before the analysis" là cụm giới từ chỉ thời gian, dùng đúng.'
+        ]
+      },
+      {
+        id: 'orig_ls1', section: 'listening', skill: 'main idea and stated plan', sourceType: 'original', difficulty: 'intermediate',
+        label: 'LinguaSpark · Listening Part A (tự biên soạn)', prompt: 'How will the students prepare for the biology quiz?',
+        script: 'Woman: We only have an hour before the biology quiz. Should we reread the whole chapter? Man: I think we should compare the diagrams from class and quiz each other on the labels. Woman: Good idea. I will bring my notes.',
+        options: ['They will reread the entire textbook.', 'They will study diagrams and test each other.', 'They will ask the instructor to delay the quiz.', 'They will prepare a written report.'], correct: 1,
+        exp: 'Người nói đồng ý xem lại sơ đồ trên lớp và tự hỏi đáp về các nhãn.',
+        optionExplanations: [
+          'Không: người đàn ông đề nghị ôn sơ đồ, không đọc lại toàn bộ chương.',
+          'Đúng: họ sẽ cùng xem sơ đồ và hỏi đáp về nhãn.',
+          'Không có ai đề nghị xin hoãn bài kiểm tra.',
+          'Họ không nhắc đến việc viết báo cáo.'
+        ]
+      },
+      {
+        id: 'orig_ls2', section: 'listening', skill: 'inference and implied meaning', sourceType: 'original', difficulty: 'intermediate',
+        label: 'LinguaSpark · Listening Part A (tự biên soạn)', prompt: 'What does the woman imply about the draft?',
+        script: 'Man: Did you get a chance to look at my draft? Woman: I did. The argument is clear, but the sources need page numbers. Man: So it is ready to submit? Woman: Not quite.',
+        options: ['The argument should be replaced.', 'The draft needs one more revision before submission.', 'The sources should be removed.', 'She has not read the draft.'], correct: 1,
+        exp: '"Not quite" sau câu hỏi về việc nộp bài cho thấy bản nháp chưa sẵn sàng; cần bổ sung số trang cho nguồn.',
+        optionExplanations: [
+          'Cô ấy khen lập luận rõ ràng, không yêu cầu thay thế nó.',
+          'Đúng: cần thêm số trang trích dẫn trước khi nộp.',
+          'Cô ấy yêu cầu bổ sung thông tin nguồn, không xóa nguồn.',
+          'Cô ấy nói rõ rằng đã đọc bản nháp.'
+        ]
+      },
+      {
+        id: 'orig_ls3', section: 'listening', skill: 'idiom in context', sourceType: 'original', difficulty: 'intermediate',
+        label: 'LinguaSpark · Listening Part A (tự biên soạn)', prompt: 'What does the man mean when he says, "I could give you a hand"?',
+        script: 'Woman: I have to carry these poster boards to the studio before class. Man: I could give you a hand. Woman: Thanks. There are only a few, but they are awkward to carry alone.',
+        options: ['He can help her carry the boards.', 'He wants to borrow one of the boards.', 'He has injured his hand.', 'He will meet her after class.'], correct: 0,
+        exp: '"Give you a hand" là thành ngữ nghĩa là giúp đỡ; ngữ cảnh nói về việc mang các tấm bảng.',
+        optionExplanations: [
+          'Đúng: anh ấy đề nghị giúp cô mang bảng.',
+          'Không có đề cập đến việc mượn bảng.',
+          'Cụm này là thành ngữ trong ngữ cảnh; không nói rằng tay anh ấy bị thương.',
+          'Anh ấy đề nghị giúp ngay, không hẹn gặp sau giờ học.'
+        ]
+      },
+      {
+        id: 'orig_ls4', section: 'listening', skill: 'stated detail and purpose', sourceType: 'original', difficulty: 'intermediate',
+        label: 'LinguaSpark · Listening Part A (tự biên soạn)', prompt: 'Why does the woman recommend bringing a waterproof notebook cover?',
+        script: 'Man: The forecast says rain during our field study. Do I need anything besides the sample jars? Woman: Bring a waterproof cover for your notebook. We will need to record observations outdoors, and the pages must stay readable.',
+        options: ['To keep the recorded observations readable in wet weather.', 'To label the sample jars more quickly.', 'To protect the notebook from sunlight.', 'To avoid carrying the sample jars.'], correct: 0,
+        exp: 'Cô ấy nói cần ghi quan sát ngoài trời và giữ cho các trang giấy đọc được khi trời mưa.',
+        optionExplanations: [
+          'Đúng: áo bọc chống nước giúp ghi chép không bị ướt, vẫn đọc được.',
+          'Họ không nói rằng bọc sổ giúp dán nhãn lọ nhanh hơn.',
+          'Ngữ cảnh là mưa, không phải ánh nắng.',
+          'Áo bọc sổ không thay thế các lọ đựng mẫu.'
+        ]
+      },
+      {
+        id: 'orig_rc1', section: 'reading', passageId: 'r_urban_trees', skill: 'main idea', sourceType: 'original', difficulty: 'intermediate',
+        label: 'LinguaSpark · Reading (tự biên soạn)', prompt: 'What is the passage mainly about?',
+        options: ['Why cities should replace all paved surfaces with forests.', 'How urban trees can reduce heat and what planners should consider.', 'Why evapotranspiration occurs only in rural areas.', 'How reflective surfaces prevent trees from growing.'], correct: 1,
+        exp: 'Đoạn văn giải thích hai cách cây đô thị làm mát và các yếu tố cần cân nhắc khi quy hoạch.',
+        optionExplanations: [
+          'Đoạn văn không đề nghị thay toàn bộ bề mặt lát bằng rừng.',
+          'Đúng: đây là ý bao quát cả cơ chế làm mát và việc lập kế hoạch.',
+          'Đoạn văn không giới hạn thoát hơi nước ở vùng nông thôn.',
+          'Đoạn văn nêu bề mặt phản chiếu như một biện pháp bổ sung; không nói chúng ngăn cây phát triển.',
+        ],
+        evidence: 'Đoạn 1 mô tả bóng râm và thoát hơi nước; đoạn 2 nói việc trồng cây cần xét vị trí, khí hậu, nước và không gian.'
+      },
+      {
+        id: 'orig_rc2', section: 'reading', passageId: 'r_urban_trees', skill: 'detail', sourceType: 'original', difficulty: 'intermediate',
+        label: 'LinguaSpark · Reading (tự biên soạn)', prompt: 'According to paragraph 1, how can evapotranspiration cool the air?',
+        options: ['It reflects all sunlight away from buildings.', 'It uses heat from the surroundings as water vapor is released.', 'It prevents trees from absorbing water through their roots.', 'It increases the amount of heat stored in pavement.'], correct: 1,
+        exp: 'Đoạn 1 nêu quá trình giải phóng hơi nước qua lá sử dụng nhiệt từ môi trường xung quanh.',
+        optionExplanations: [
+          'Bóng râm làm giảm ánh nắng chiếu tới bề mặt; đó không phải mô tả của thoát hơi nước.',
+          'Đúng: quá trình dùng nhiệt xung quanh khi cây giải phóng hơi nước.',
+          'Đoạn văn không nói cây ngừng hấp thụ nước qua rễ.',
+          'Đoạn văn nói giảm nhiệt, không làm tăng nhiệt lưu trữ trong mặt đường.',
+        ],
+        evidence: 'Đoạn 1: “This process, called evapotranspiration, uses heat from the surroundings and can cool the air.”'
+      },
+      {
+        id: 'orig_rc3', section: 'reading', passageId: 'r_urban_trees', skill: 'vocabulary in context', sourceType: 'original', difficulty: 'intermediate',
+        label: 'LinguaSpark · Reading (tự biên soạn)', prompt: 'The word "thrive" in paragraph 3 is closest in meaning to',
+        options: ['grow successfully', 'remain hidden', 'produce shade immediately', 'require less space'], correct: 0,
+        exp: '"Thrive" ở đây có nghĩa là phát triển khỏe mạnh trong những điều kiện thích hợp.',
+        optionExplanations: [
+          'Đúng: "thrive" nghĩa là sinh trưởng/phát triển tốt.',
+          '"Thrive" không có nghĩa là ẩn mình.',
+          'Từ này không nói rằng cây tạo bóng râm ngay lập tức.',
+          'Thrive không có nghĩa là cần ít không gian hơn.',
+        ],
+        evidence: 'Đoạn 3: “the conditions needed for it to thrive.”'
+      },
+      {
+        id: 'orig_rc4', section: 'reading', passageId: 'r_urban_trees', skill: 'inference', sourceType: 'original', difficulty: 'intermediate',
+        label: 'LinguaSpark · Reading (tự biên soạn)', prompt: 'What can be inferred about planting a tree far from buildings and pavement?',
+        options: ['It will always cool a larger area than a row of trees.', 'Its shade may provide less direct cooling for those surfaces.', 'It eliminates the need for other heat-reduction measures.', 'It will require no planning or maintenance.'], correct: 1,
+        exp: 'Đoạn 2 cho biết vị trí bóng râm quyết định một phần lợi ích cho tòa nhà; cây ở xa có thể không che trực tiếp các bề mặt đó.',
+        optionExplanations: [
+          'Đoạn văn không nói cây đơn lẻ luôn làm mát diện tích lớn hơn; ngược lại, cây đứng riêng che vùng nhỏ hơn.',
+          'Đúng: nếu bóng râm không rơi lên công trình hoặc mặt đường, hiệu quả làm mát trực tiếp có thể thấp hơn.',
+          'Đoạn 3 nói cây không phải giải pháp toàn diện và có thể kết hợp biện pháp khác.',
+          'Đoạn 2 nêu cần cân nhắc khí hậu, nước và không gian phát triển.'
+        ],
+        evidence: 'Đoạn 2: “The cooling benefit for a particular building depends partly on where its shade falls.”'
+      },
+      {
+        id: 'orig_rc5', section: 'reading', passageId: 'r_urban_trees', skill: 'author purpose / organization', sourceType: 'original', difficulty: 'intermediate',
+        label: 'LinguaSpark · Reading (tự biên soạn)', prompt: 'Why does the author mention reflective surfaces in paragraph 3?',
+        options: ['To give an example of a measure cities may combine with tree planting.', 'To argue that trees are harmful to city buildings.', 'To show that reflective surfaces need more water than trees.', 'To introduce a cause of evapotranspiration.'], correct: 0,
+        exp: 'Bề mặt phản chiếu được nêu như ví dụ về một biện pháp khác có thể kết hợp với việc trồng cây.',
+        optionExplanations: [
+          'Đúng: câu văn trực tiếp nêu thành phố có thể kết hợp trồng cây với biện pháp khác như bề mặt phản chiếu.',
+          'Đoạn văn không nói cây gây hại cho công trình.',
+          'Không có so sánh nhu cầu nước giữa bề mặt phản chiếu và cây.',
+          'Thoát hơi nước được giải thích ở đoạn 1; bề mặt phản chiếu không được nêu là nguyên nhân của nó.'
+        ],
+        evidence: 'Đoạn 3: “Cities may combine planting with other measures, such as using reflective surfaces.”'
+      }
     ];
 
     // ==================== STATE & PERSISTENCE ====================
@@ -974,6 +1203,11 @@
       { id: 'written', label: 'Written Expression', tip: 'Luyện nhận diện lỗi hòa hợp, dạng từ và cấu trúc.' },
       { id: 'listening', label: 'Listening', tip: 'Luyện nghe ý định, hàm ý và thành ngữ trong hội thoại.' },
       { id: 'reading', label: 'Reading', tip: 'Luyện tìm ý chính, từ vựng theo ngữ cảnh và dẫn chứng.' }
+    ];
+    const TOEFL_ITP_SECTIONS = [
+      { id: 'listening', label: 'Section 1 · Listening Comprehension', skills: ['listening'] },
+      { id: 'structure_written', label: 'Section 2 · Structure and Written Expression', skills: ['structure', 'written'] },
+      { id: 'reading', label: 'Section 3 · Reading Comprehension', skills: ['reading'] }
     ];
 
     const state = {
@@ -1363,6 +1597,20 @@
       }).filter(section => section.total > 0);
     }
 
+    function getOfficialSectionResults(skillResults) {
+      return TOEFL_ITP_SECTIONS.map(section => {
+        const matching = skillResults.filter(result => section.skills.includes(result.id));
+        const correct = matching.reduce((sum, result) => sum + result.correct, 0);
+        const total = matching.reduce((sum, result) => sum + result.total, 0);
+        return {
+          ...section,
+          correct,
+          total,
+          percent: total ? Math.round(correct / total * 100) : 0
+        };
+      }).filter(section => section.total > 0);
+    }
+
     function auditStudyContent() {
       const issues = [];
       const ids = new Set();
@@ -1375,6 +1623,25 @@
         if (!Array.isArray(question.options) || question.options.length !== 4) issues.push(`${label}: cần đủ 4 lựa chọn`);
         else if (!Number.isInteger(question.correct) || question.correct < 0 || question.correct >= question.options.length) issues.push(`${label}: đáp án ngoài phạm vi`);
         if (typeof question.exp !== 'string' || !question.exp.trim()) issues.push(`${label}: thiếu giải thích`);
+        if (question.sourceType === 'original') {
+          if (typeof question.skill !== 'string' || !question.skill.trim()) issues.push(`${label}: thiếu kỹ năng chi tiết`);
+          if (!['beginner', 'intermediate', 'advanced'].includes(question.difficulty)) issues.push(`${label}: thiếu mức độ ước tính`);
+          if (!Array.isArray(question.optionExplanations) || question.optionExplanations.length !== 4 || question.optionExplanations.some(text => typeof text !== 'string' || !text.trim())) {
+            issues.push(`${label}: cần giải thích riêng cho 4 lựa chọn`);
+          }
+          if (question.section === 'reading' && (typeof question.evidence !== 'string' || !question.evidence.trim())) {
+            issues.push(`${label}: thiếu dẫn chứng trong bài đọc`);
+          }
+        }
+        if (question.passageId && !READING_PASSAGES.some(passage => passage.id === question.passageId)) {
+          issues.push(`${label}: không tìm thấy bài đọc liên kết`);
+        }
+      });
+      READING_PASSAGES.forEach((passage, index) => {
+        const label = passage.id || `bài đọc ${index + 1}`;
+        if (passage.sourceType === 'original' && (!passage.sourceLabel || !passage.sourceUrl)) {
+          issues.push(`${label}: thiếu nhãn tác giả hoặc tài liệu nền`);
+        }
       });
       return issues;
     }
@@ -1786,9 +2053,9 @@
               <div class="mt-2 w-full bg-slate-100 h-1.5 rounded-full overflow-hidden"><div class="bg-indigo-600 h-full" style="width: ${gramPct}%"></div></div>
             </button>
             <button data-action="goto-tab" data-tab="practice" class="text-left bg-white p-4 rounded-2xl border border-slate-200 hover:border-amber-500 transition-all shadow-sm">
-              <p class="text-xs text-slate-500 font-semibold">KHO ĐỀ THI THẬT</p>
-              <h4 class="font-bold text-slate-900 mt-0.5">${QUESTIONS.length} câu (2002–2003)</h4>
-              <p class="text-xs text-slate-500 mt-1">Structure · Written · Listening · Reading</p>
+              <p class="text-xs text-slate-500 font-semibold">KHO CÂU HỎI THAM KHẢO</p>
+              <h4 class="font-bold text-slate-900 mt-0.5">${QUESTIONS.length} câu luyện tập</h4>
+              <p class="text-xs text-slate-500 mt-1">Có câu gắn nhãn 2002–2003 và câu tự biên soạn</p>
             </button>
           </div>
         </div>
@@ -1817,6 +2084,7 @@
             ? `<p class="text-sm text-slate-800">${escapeHtml(meaning)}</p>`
             : `<div class="flex items-center gap-2"><p class="text-sm text-slate-500">Chưa có nghĩa tiếng Việt.</p><button data-action="translate-vocab" data-id="${item.id}" title="Dịch trực tuyến, cần Internet" class="px-2.5 py-1 rounded-lg bg-teal-50 border border-teal-200 text-teal-700 text-xs font-semibold hover:bg-teal-100">🌐 Tra nghĩa</button></div>`}
           ${item.src || Number.isFinite(item.freq) ? `<p class="text-xs text-slate-500">${item.src ? `Nguồn/đề: ${escapeHtml(item.src)}` : ''}${Number.isFinite(item.freq) ? `${item.src ? ' · ' : ''}Tần suất trong kho: ${item.freq}` : ''}</p>` : ''}
+          ${renderVocabEnrichment(item)}
           <div class="flex items-start justify-between gap-3 bg-slate-50 border border-slate-100 rounded-xl px-3 py-2">
             <div class="space-y-1">
               <p class="text-xs sm:text-sm text-slate-700 italic leading-relaxed">"${escapeHtml(example)}"</p>
@@ -2044,6 +2312,7 @@
                   ${exampleTranslation
                     ? `<p class="text-slate-600 text-sm"><span class="font-semibold not-italic">Dịch:</span> ${escapeHtml(exampleTranslation)}</p>`
                     : item.cat === 'exam_2002' ? `<button data-action="translate-example" data-id="${item.id}" title="Dịch câu trực tuyến, cần Internet" class="px-3 py-1.5 rounded-lg bg-teal-50 border border-teal-200 text-teal-700 text-xs font-semibold">🌐 Dịch cả câu</button>` : ''}
+                  ${renderVocabEnrichment(item)}
                   <button data-action="speak-stop-prop" data-text="${escapeHtml(example)}" class="px-4 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-700 text-sm font-semibold hover:bg-emerald-100">🔊 Đọc ví dụ</button>
                 </div>
               `}
@@ -2311,7 +2580,7 @@
         <div class="space-y-4">
           <div>
             <h2 class="text-2xl font-bold text-slate-900">Luyện tập TOEFL ITP (${QUESTIONS.length} câu)</h2>
-            <p class="text-sm text-slate-500">Nhãn từng câu ghi kỹ năng và nguồn/đề tham khảo; có giải thích, script nghe và bài đọc. Điểm luyện tập không dự đoán điểm thi chính thức.</p>
+            <p class="text-sm text-slate-500">Câu tự biên soạn được đánh dấu riêng; các nhãn 2002–2003 trong kho chưa được đối chiếu độc lập với đề gốc. Có giải thích, script nghe và bài đọc. Điểm luyện tập không dự đoán điểm thi chính thức.</p>
           </div>
           <div class="rounded-xl border ${contentIssues.length ? 'border-amber-300 bg-amber-50' : 'border-emerald-200 bg-emerald-50'} p-3 text-xs ${contentIssues.length ? 'text-amber-900' : 'text-emerald-900'}">
             <strong>Kiểm tra cấu trúc học liệu:</strong> ${contentIssues.length ? `${contentIssues.length} mục cần rà soát metadata.` : 'ID, lựa chọn, đáp án và giải thích đều có cấu trúc hợp lệ.'}
@@ -2329,19 +2598,19 @@
             </button>
             <button data-action="start-quiz" data-mode="structure" class="text-left bg-white p-5 rounded-2xl border border-slate-200 hover:border-indigo-500 shadow-sm">
               <h3 class="font-bold text-slate-900">📝 Structure — Điền khuyết (${stCount} câu)</h3>
-              <p class="text-sm text-slate-500 mt-1">Đề thi thật 2002 &amp; 2003 (có giải thích chi tiết)</p>
+              <p class="text-sm text-slate-500 mt-1">Câu hỏi trong kho có nhãn 2002–2003; nhãn nguồn chưa được đối chiếu độc lập</p>
             </button>
             <button data-action="start-quiz" data-mode="written" class="text-left bg-white p-5 rounded-2xl border border-slate-200 hover:border-indigo-500 shadow-sm">
               <h3 class="font-bold text-slate-900">🔍 Written Expression — Tìm lỗi sai (${weCount} câu)</h3>
-              <p class="text-sm text-slate-500 mt-1">Tìm lỗi A/B/C/D đề 2002 &amp; 2003</p>
+              <p class="text-sm text-slate-500 mt-1">Ngân hàng có nhãn cũ và câu tự biên soạn</p>
             </button>
             <button data-action="start-quiz" data-mode="listening" class="text-left bg-white p-5 rounded-2xl border border-slate-200 hover:border-indigo-500 shadow-sm">
               <h3 class="font-bold text-slate-900">🎧 Listening Part A — Nghe + Script (${lsCount} câu)</h3>
-              <p class="text-sm text-slate-500 mt-1">Hội thoại đề 2002-01 kèm giọng đọc &amp; bật/tắt Script</p>
+              <p class="text-sm text-slate-500 mt-1">Hội thoại có nhãn 2002-01 và câu tự biên soạn; giọng đọc tổng hợp</p>
             </button>
             <button data-action="start-quiz" data-mode="reading" class="text-left bg-white p-5 rounded-2xl border border-slate-200 hover:border-indigo-500 shadow-sm">
-              <h3 class="font-bold text-slate-900">📖 Reading Comprehension (2 bài · ${rcCount} câu)</h3>
-              <p class="text-sm text-slate-500 mt-1">Bài đọc Comets &amp; Pleistocene Extinctions</p>
+              <h3 class="font-bold text-slate-900">📖 Reading Comprehension (${READING_PASSAGES.length} bài · ${rcCount} câu)</h3>
+              <p class="text-sm text-slate-500 mt-1">Comets · Pleistocene Extinctions · Urban Trees</p>
             </button>
             ${state.errorLog.size > 0 ? `
               <button data-action="start-quiz" data-mode="errors" class="text-left bg-red-50 p-5 rounded-2xl border border-red-200 hover:border-red-500 shadow-sm">
@@ -2362,6 +2631,7 @@
       if (state.quizFinished) {
         const pct = Math.round((state.quizScore / qs.length) * 100);
         const diagnosticReport = state.quizMode === 'diagnostic' ? state.lastDiagnostic : null;
+        const officialSections = diagnosticReport ? getOfficialSectionResults(diagnosticReport.sections) : [];
         const weakest = diagnosticReport && Array.isArray(diagnosticReport.sections)
           ? diagnosticReport.sections.filter(section => typeof section.percent === 'number').sort((a, b) => a.percent - b.percent)[0]
           : null;
@@ -2372,13 +2642,24 @@
             <p class="text-slate-600">Bạn trả lời đúng <strong class="text-indigo-600">${state.quizScore} / ${qs.length}</strong> câu (${pct}%)</p>
             ${diagnosticReport ? `
               <div class="text-left space-y-3">
-                <p class="text-sm text-slate-600">Kết quả chẩn đoán chỉ giúp chọn nội dung ôn tập, không quy đổi thành điểm TOEFL ITP.</p>
-                ${diagnosticReport.sections.map(section => `
+                <p class="text-sm text-slate-600">Tỷ lệ đúng theo ba phần TOEFL ITP; đây là bài chẩn đoán ngắn, không phải điểm quy đổi hoặc điểm thi chính thức. <a class="text-indigo-700 underline" href="https://www.ets.org/toefl/itp/test-content.html" target="_blank" rel="noopener noreferrer">Cấu trúc bài thi từ ETS</a>.</p>
+                ${officialSections.map(section => `
                   <div>
-                    <div class="flex justify-between text-xs font-semibold text-slate-700"><span>${escapeHtml(section.label)}</span><span>${section.correct}/${section.total} · ${section.percent}%</span></div>
+                    <div class="flex justify-between gap-3 text-xs font-semibold text-slate-700"><span>${escapeHtml(section.label)}</span><span class="shrink-0">${section.correct}/${section.total} · ${section.percent}%</span></div>
                     <div class="mt-1 h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full ${section.percent < 60 ? 'bg-amber-500' : 'bg-emerald-500'}" style="width:${section.percent}%"></div></div>
                   </div>
                 `).join('')}
+                <details class="rounded-xl bg-slate-50 p-3">
+                  <summary class="cursor-pointer text-sm font-semibold text-slate-700">Xem kết quả theo kỹ năng nhỏ</summary>
+                  <div class="mt-3 space-y-3">
+                    ${diagnosticReport.sections.map(section => `
+                      <div>
+                        <div class="flex justify-between gap-3 text-xs font-semibold text-slate-700"><span>${escapeHtml(section.label)}</span><span class="shrink-0">${section.correct}/${section.total} · ${section.percent}%</span></div>
+                        <div class="mt-1 h-2 rounded-full bg-white overflow-hidden"><div class="h-full ${section.percent < 60 ? 'bg-amber-500' : 'bg-emerald-500'}" style="width:${section.percent}%"></div></div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </details>
                 ${weakest ? `<p class="text-sm text-indigo-800 bg-indigo-50 p-3 rounded-xl"><strong>Ưu tiên tiếp theo:</strong> ${escapeHtml(weakest.tip)}</p><button data-action="start-quiz" data-mode="${escapeHtml(weakest.id)}" class="w-full py-2.5 rounded-xl bg-teal-600 text-white font-semibold text-sm">Bắt đầu luyện ${escapeHtml(weakest.label)}</button>` : ''}
               </div>
             ` : ''}
@@ -2404,7 +2685,7 @@
           <div>
             <div class="flex justify-between text-xs font-semibold text-slate-500 mb-1">
               <span>Câu ${state.quizIndex + 1} / ${qs.length}</span>
-              <span>${escapeHtml(q.label)}</span>
+              <span>${escapeHtml(q.label)}${q.skill ? ` · Kỹ năng: ${escapeHtml(q.skill)}` : ''}${q.difficulty ? ` · Mức ước tính: ${q.difficulty === 'beginner' ? 'Cơ bản' : q.difficulty === 'advanced' ? 'Nâng cao' : 'Trung cấp'}` : ''}</span>
             </div>
             <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden"><div class="bg-indigo-600 h-full transition-all" style="width: ${pct}%"></div></div>
           </div>
@@ -2418,6 +2699,7 @@
                 </button>
               </div>
               ${state.quizShowPassage ? `<div class="mt-3 text-sm text-slate-700 leading-relaxed whitespace-pre-line max-h-60 overflow-y-auto pr-2 border-t border-slate-100 pt-3">${escapeHtml(passage.text)}</div>` : ''}
+              ${state.quizShowPassage && passage.sourceType === 'original' ? `<p class="mt-2 text-xs text-slate-500">${escapeHtml(passage.sourceLabel)}. <a class="text-indigo-700 underline" href="${escapeHtml(passage.sourceUrl)}" target="_blank" rel="noopener noreferrer">Xem tài liệu nền</a>.</p>` : ''}
             </div>
           ` : ''}
 
@@ -2463,6 +2745,15 @@
                 <strong>${state.quizSelected === q.correct ? 'Vì sao đúng:' : `Đáp án đúng là ${String.fromCharCode(65 + q.correct)}. Vì sao:`}</strong>
                 ${escapeHtml(q.exp)}
               </div>
+              ${Array.isArray(q.optionExplanations) ? `
+                <details class="rounded-xl border border-slate-200 bg-white p-3">
+                  <summary class="cursor-pointer text-sm font-semibold text-slate-700">Phân tích từng lựa chọn</summary>
+                  <ol class="mt-3 list-none space-y-2 text-sm text-slate-700">
+                    ${q.optionExplanations.map((explanation, idx) => `<li><strong>${String.fromCharCode(65 + idx)}. ${escapeHtml(q.options[idx])}:</strong> ${escapeHtml(explanation)}</li>`).join('')}
+                  </ol>
+                </details>
+              ` : `<p class="text-xs text-slate-500">Câu hỏi trong kho lưu trữ có lời giải đáp án; phân tích riêng từng phương án chưa được biên soạn.</p>`}
+              ${q.evidence ? `<div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900"><strong>Dẫn chứng trong bài:</strong> ${escapeHtml(q.evidence)}</div>` : ''}
               <button data-action="next-quiz" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700">
                 ${state.quizIndex < qs.length - 1 ? 'Câu tiếp theo →' : 'Xem kết quả'}
               </button>
