@@ -947,6 +947,33 @@
       }
     ];
 
+    const GRAMMAR_EXERCISES = [
+      { id: 'gx_noun_01', section: 'structure', lessonId: 'g_noun', label: 'Bổ sung · Tự biên soạn', prompt: '___ of the specimens were damaged during transport.', options: ['A number', 'The number', 'An amount', 'One'], correct: 0, exp: '"A number of + danh từ số nhiều" đi với động từ số nhiều; "The number of" là chủ ngữ số ít.' },
+      { id: 'gx_noun_02', section: 'structure', lessonId: 'g_noun', label: 'Bổ sung · Tự biên soạn', prompt: 'The archive contains ___ documenting the region’s early trade.', options: ['several rare maps', 'several rare map', 'much rare maps', 'a rare maps'], correct: 0, exp: '"Several" đi với danh từ đếm được số nhiều: "maps".' },
+      { id: 'gx_noun_03', section: 'structure', lessonId: 'g_noun', label: 'Bổ sung · Tự biên soạn', prompt: 'Each of the ___ was checked against the original data.', options: ['criteria', 'criterion', 'criterions', 'criteria’s'], correct: 0, exp: 'Sau "each of the" dùng danh từ số nhiều; "criteria" là dạng số nhiều của "criterion".' },
+      { id: 'gx_verb_01', section: 'structure', lessonId: 'g_verb', label: 'Bổ sung · Tự biên soạn', prompt: 'The alarm ___ a signal whenever the pressure exceeds its safe limit.', options: ['emits', 'is emitted', 'emitting', 'has emit'], correct: 0, exp: 'Chủ ngữ "The alarm" cần động từ chính; "emit a signal" là cấu trúc chủ động phù hợp.' },
+      { id: 'gx_verb_02', section: 'structure', lessonId: 'g_verb', label: 'Bổ sung · Tự biên soạn', prompt: 'The solution remained ___ after cooling.', options: ['clear', 'clearly', 'clarity', 'clearance'], correct: 0, exp: '"Remain" là linking verb nên theo sau bằng tính từ "clear", không phải trạng từ.' },
+      { id: 'gx_verb_03', section: 'structure', lessonId: 'g_verb', label: 'Bổ sung · Tự biên soạn', prompt: 'The researchers spent four months ___ the glacier’s annual movement.', options: ['measuring', 'to measure', 'measure', 'measured'], correct: 0, exp: 'Cấu trúc là "spend time + V-ing": "spent four months measuring".' },
+      { id: 'gx_adv_01', section: 'structure', lessonId: 'g_adv', label: 'Bổ sung · Tự biên soạn', prompt: 'The samples were ___ contaminated, so the trial had to be repeated.', options: ['severely', 'severe', 'severity', 'severities'], correct: 0, exp: 'Trạng từ "severely" bổ nghĩa cho tính từ phân từ "contaminated".' },
+      { id: 'gx_adv_02', section: 'structure', lessonId: 'g_adv', label: 'Bổ sung · Tự biên soạn', prompt: 'The records have ___ been compared with the original measurements.', options: ['recently', 'recent', 'recentness', 'recency'], correct: 0, exp: 'Trạng từ "recently" đứng giữa trợ động từ "have" và cụm động từ bị động "been compared".' },
+      { id: 'gx_adv_03', section: 'structure', lessonId: 'g_adv', label: 'Bổ sung · Tự biên soạn', prompt: 'The scientist ___ examined each sample under a microscope.', options: ['carefully', 'careful', 'carefulness', 'more careful'], correct: 0, exp: 'Trạng từ "carefully" bổ nghĩa cho động từ thường "examined" và đứng trước động từ.' },
+      { id: 'gx_prep_01', section: 'structure', lessonId: 'g_prep', label: 'Bổ sung · Tự biên soạn', prompt: 'Several students look forward ___ the archive’s newly catalogued records.', options: ['to reviewing', 'to review', 'at reviewing', 'reviewing'], correct: 0, exp: 'Trong cụm "look forward to", "to" là giới từ nên theo sau bằng V-ing.' },
+      { id: 'gx_prep_02', section: 'structure', lessonId: 'g_prep', label: 'Bổ sung · Tự biên soạn', prompt: '___ the laboratory was closed, the samples were kept in a secure cabinet.', options: ['Although', 'Despite', 'Because of', 'During'], correct: 0, exp: '"Although" nối với mệnh đề đầy đủ "the laboratory was closed"; các lựa chọn còn lại cần cụm danh từ.' },
+      { id: 'gx_prep_03', section: 'structure', lessonId: 'g_prep', label: 'Bổ sung · Tự biên soạn', prompt: 'The final result depends ___ whether the solution was mixed thoroughly.', options: ['on', 'at', 'of', 'with'], correct: 0, exp: 'Cụm động từ đúng là "depend on".' },
+      { id: 'gx_clause_01', section: 'structure', lessonId: 'g_clause', label: 'Bổ sung · Tự biên soạn', prompt: 'The report states ___ the instrument stopped working during the trial.', options: ['that', 'what', 'which', 'during'], correct: 0, exp: '"That" mở đầu mệnh đề danh từ làm tân ngữ cho động từ "states".' },
+      { id: 'gx_clause_02', section: 'structure', lessonId: 'g_clause', label: 'Bổ sung · Tự biên soạn', prompt: 'The sensor that ___ near the entrance recorded higher humidity.', options: ['was installed', 'installed it', 'installing', 'it was installed'], correct: 0, exp: 'Mệnh đề quan hệ cần động từ bị động "was installed"; không lặp chủ ngữ bằng "it".' },
+      { id: 'gx_clause_03', section: 'structure', lessonId: 'g_clause', label: 'Bổ sung · Tự biên soạn', prompt: 'The sample was rejected ___ it had been contaminated.', options: ['because', 'because of', 'despite', 'during'], correct: 0, exp: '"Because" đứng trước mệnh đề S + V; "because of", "despite" và "during" đứng trước cụm danh từ.' },
+      { id: 'gx_comp_01', section: 'structure', lessonId: 'g_comp', label: 'Bổ sung · Tự biên soạn', prompt: 'The new sensor is ___ than the previous model.', options: ['more reliable', 'most reliable', 'as reliable', 'reliability'], correct: 0, exp: 'Cấu trúc so sánh hơn với tính từ dài là "more + adjective + than".' },
+      { id: 'gx_comp_02', section: 'structure', lessonId: 'g_comp', label: 'Bổ sung · Tự biên soạn', prompt: 'The ___ the sample, the more clearly its color can be observed.', options: ['purer', 'purest', 'as pure', 'purity'], correct: 0, exp: 'So sánh kép dùng "The + comparative ..., the + comparative ...".' },
+      { id: 'gx_comp_03', section: 'structure', lessonId: 'g_comp', label: 'Bổ sung · Tự biên soạn', prompt: 'The second sample contains ___ salt than the first.', options: ['less', 'fewer', 'fewest', 'least'], correct: 0, exp: '"Salt" là danh từ không đếm được nên dùng "less", không dùng "fewer".' },
+      { id: 'gx_most_01', section: 'structure', lessonId: 'g_most', label: 'Bổ sung · Tự biên soạn', prompt: '___ equipment was inspected before the experiment began.', options: ['Most', 'Most of', 'Mostly', 'The most'], correct: 0, exp: '"Most + danh từ" dùng không có "of"; "most of" cần một từ hạn định như "the" trước danh từ.' },
+      { id: 'gx_most_02', section: 'structure', lessonId: 'g_most', label: 'Bổ sung · Tự biên soạn', prompt: 'The mineral is composed ___ of silicon and oxygen.', options: ['mostly', 'most', 'more', 'the most'], correct: 0, exp: 'Trước "of" sau phân từ "composed" dùng trạng từ "mostly".' },
+      { id: 'gx_most_03', section: 'structure', lessonId: 'g_most', label: 'Bổ sung · Tự biên soạn', prompt: 'It is one of ___ species native to the island.', options: ['the most endangered', 'most endangered', 'the mostly endangered', 'the most endanger'], correct: 0, exp: 'Cấu trúc "one of the + superlative + danh từ số nhiều".' },
+      { id: 'gx_special_01', section: 'written', lessonId: 'g_special', label: 'Bổ sung · Tự biên soạn', prompt: 'Rarely ___ such a detailed record of the migration.', options: ['do researchers find', 'researchers find', 'researchers do find', 'find researchers'], correct: 0, exp: 'Trạng từ phủ định "Rarely" đầu câu yêu cầu đảo ngữ: trợ động từ + chủ ngữ + động từ chính.' },
+      { id: 'gx_special_02', section: 'written', lessonId: 'g_special', label: 'Bổ sung · Tự biên soạn', prompt: 'The program aims to reduce waste, conserve water, and ___ energy.', options: ['save', 'saving', 'saved', 'saves'], correct: 0, exp: 'Ba động từ sau "aims to" cần song song ở dạng nguyên mẫu: reduce, conserve, save.' },
+      { id: 'gx_special_03', section: 'written', lessonId: 'g_special', label: 'Bổ sung · Tự biên soạn', prompt: 'The survey measured water quality, soil acidity, and ___.', options: ['air temperature', 'how warm the air was', 'measuring air temperature', 'air was warm'], correct: 0, exp: 'Danh sách cần song song các cụm danh từ: water quality, soil acidity, air temperature.' }
+    ];
+
     // ==================== 3. READING PASSAGES ====================
     const READING_PASSAGES = [
       {
@@ -2053,6 +2080,17 @@
           issues.push(`${label}: không tìm thấy bài đọc liên kết`);
         }
       });
+      GRAMMAR_EXERCISES.forEach((question, index) => {
+        const label = question.id || `bài văn phạm ${index + 1}`;
+        if (!question.id || ids.has(question.id)) issues.push(`${label}: ID thiếu hoặc trùng`);
+        ids.add(question.id);
+        if (!GRAMMAR_LESSONS.some(lesson => lesson.id === question.lessonId)) issues.push(`${label}: không tìm thấy chuyên đề`);
+        if (!DIAGNOSTIC_SECTIONS.some(section => section.id === question.section)) issues.push(`${label}: thiếu kỹ năng`);
+        if (!question.label) issues.push(`${label}: thiếu nhãn nguồn`);
+        if (!Array.isArray(question.options) || question.options.length !== 4) issues.push(`${label}: cần đủ 4 lựa chọn`);
+        else if (!Number.isInteger(question.correct) || question.correct < 0 || question.correct >= question.options.length) issues.push(`${label}: đáp án ngoài phạm vi`);
+        if (typeof question.exp !== 'string' || !question.exp.trim()) issues.push(`${label}: thiếu giải thích`);
+      });
       READING_PASSAGES.forEach((passage, index) => {
         const label = passage.id || `bài đọc ${index + 1}`;
         if (passage.sourceType === 'original' && (!passage.sourceLabel || !passage.sourceUrl)) {
@@ -3047,12 +3085,15 @@
                 <div class="space-y-2.5">
                   ${lessons.map(l => {
                     const done = state.completedGrammar.has(l.id);
+                    const exerciseCount = QUESTIONS.filter(q => q.lessonId === l.id).length +
+                      GRAMMAR_EXERCISES.filter(q => q.lessonId === l.id).length;
                     return `
                       <button data-action="open-grammar" data-id="${l.id}" class="w-full text-left bg-white p-4 rounded-2xl border border-slate-200 hover:border-indigo-500 transition-all flex items-center gap-4 shadow-sm">
                         <div class="w-11 h-11 rounded-xl flex items-center justify-center font-bold text-base shrink-0 ${done ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'}">0${l.number}</div>
                         <div class="flex-1 min-w-0">
                           <h4 class="font-bold text-slate-900">${escapeHtml(l.title)}</h4>
                           <p class="text-xs sm:text-sm text-slate-500 truncate">${escapeHtml(l.subtitle)}</p>
+                          <p class="text-xs text-indigo-600 mt-1">${exerciseCount} câu luyện tập</p>
                         </div>
                         <span class="text-lg">${done ? '✅' : '→'}</span>
                       </button>
@@ -3069,7 +3110,10 @@
     function renderGrammarDetail() {
       const lesson = GRAMMAR_LESSONS.find(l => l.id === state.activeGrammarId);
       if (!lesson) return renderGrammarList();
-      const exercises = QUESTIONS.filter(q => q.lessonId === lesson.id);
+      const exercises = [
+        ...QUESTIONS.filter(q => q.lessonId === lesson.id),
+        ...GRAMMAR_EXERCISES.filter(q => q.lessonId === lesson.id)
+      ];
       const done = state.completedGrammar.has(lesson.id);
 
       return `
@@ -3887,7 +3931,7 @@
         if (state.lessonAnswers[qid] !== undefined) return;
         const idx = Number(el.dataset.idx);
         state.lessonAnswers[qid] = idx;
-        const q = QUESTIONS.find(x => x.id === qid);
+        const q = QUESTIONS.find(x => x.id === qid) || GRAMMAR_EXERCISES.find(x => x.id === qid);
         if (q) {
           if (idx === q.correct) { state.errorLog.delete(qid); playTone(660, 0.12); }
           else { state.errorLog.add(qid); playTone(220, 0.16, 'triangle'); }
@@ -3907,7 +3951,9 @@
         state.quizShowPassage = true;
         state.quizFinished = false;
         state.quizListenCount = 0;
-        if (mode === 'errors') state.quizQuestions = shuffle(QUESTIONS.filter(q => state.errorLog.has(q.id)));
+        if (mode === 'errors') state.quizQuestions = shuffle(
+          [...QUESTIONS, ...GRAMMAR_EXERCISES].filter(q => state.errorLog.has(q.id))
+        );
         else if (mode === 'all') state.quizQuestions = shuffle(QUESTIONS).slice(0, 15);
         else if (mode === 'challenge') state.quizQuestions = shuffle(QUESTIONS.filter(q => q.difficulty === 'advanced'));
         else if (mode === 'diagnostic') {
